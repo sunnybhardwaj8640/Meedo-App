@@ -1,0 +1,1394 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  StyleSheet,
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Alert,
+  StatusBar,
+  Animated,
+  Easing,
+  Dimensions,
+  Modal,
+  ScrollView,
+  PanResponder,
+  ImageBackground,
+} from 'react-native';
+import { Ionicons, MaterialIcons, FontAwesome5, Feather, FontAwesome, MaterialCommunityIcons } from '@expo/vector-icons';
+
+const { width, height } = Dimensions.get('window');
+
+// Enhanced Splash Screen with Unique Animation
+const SplashScreen = ({ onAnimationComplete }) => {
+  const [scaleAnim] = useState(new Animated.Value(0));
+  const [rotateAnim] = useState(new Animated.Value(0));
+  const [fadeAnim] = useState(new Animated.Value(0));
+  const [pulseAnim] = useState(new Animated.Value(1));
+  const [textAnim] = useState(new Animated.Value(0));
+  const [brainPulse] = useState(new Animated.Value(0));
+  const [particleAnim] = useState(new Animated.Value(0));
+
+  useEffect(() => {
+    // Particle animation
+    Animated.timing(particleAnim, {
+      toValue: 1,
+      duration: 2000,
+      easing: Easing.ease,
+      useNativeDriver: true,
+    }).start();
+
+    // Brain pulse animation
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(brainPulse, {
+          toValue: 1,
+          duration: 1000,
+          easing: Easing.ease,
+          useNativeDriver: true,
+        }),
+        Animated.timing(brainPulse, {
+          toValue: 0,
+          duration: 1000,
+          easing: Easing.ease,
+          useNativeDriver: true,
+        }),
+      ])
+    ).start();
+
+    // Pulse animation
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, {
+          toValue: 1.2,
+          duration: 800,
+          easing: Easing.ease,
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulseAnim, {
+          toValue: 1,
+          duration: 800,
+          easing: Easing.ease,
+          useNativeDriver: true,
+        }),
+      ])
+    ).start();
+
+    // Main animation sequence
+    Animated.parallel([
+      Animated.timing(scaleAnim, {
+        toValue: 1,
+        duration: 1200,
+        easing: Easing.elastic(1.2),
+        useNativeDriver: true,
+      }),
+      Animated.timing(rotateAnim, {
+        toValue: 1,
+        duration: 1500,
+        easing: Easing.ease,
+        useNativeDriver: true,
+      }),
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 1000,
+        delay: 500,
+        useNativeDriver: true,
+      }),
+      Animated.timing(textAnim, {
+        toValue: 1,
+        duration: 800,
+        delay: 1000,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      setTimeout(onAnimationComplete, 1000);
+    });
+  }, []);
+
+  const rotateInterpolate = rotateAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '720deg'],
+  });
+
+  const textSlide = textAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [100, 0],
+  });
+
+  const brainScale = brainPulse.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 1.1],
+  });
+
+  const particleOpacity = particleAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 0.6],
+  });
+
+  const colors = {
+    primary: '#6366F1',
+    secondary: '#8B5CF6',
+    accent: '#06D6A0',
+    brain: '#F59E0B',
+  };
+
+  // Generate floating particles
+  const renderParticles = () => {
+    const particles = [];
+    for (let i = 0; i < 8; i++) {
+      const left = Math.random() * width;
+      const top = Math.random() * height;
+      const size = Math.random() * 20 + 10;
+      const duration = Math.random() * 3000 + 2000;
+
+      particles.push(
+        <Animated.View
+          key={i}
+          style={[
+            styles.particle,
+            {
+              left,
+              top,
+              width: size,
+              height: size,
+              opacity: particleOpacity,
+              backgroundColor: i % 2 === 0 ? colors.accent : colors.brain,
+            },
+          ]}
+        />
+      );
+    }
+    return particles;
+  };
+
+  return (
+    <View style={[styles.splashContainer, { backgroundColor: colors.primary }]}>
+      {/* Animated Particles */}
+      {renderParticles()}
+
+      {/* Animated Background Elements */}
+      <Animated.View style={[styles.circle, styles.circle1, { opacity: fadeAnim }]} />
+      <Animated.View style={[styles.circle, styles.circle2, { opacity: fadeAnim }]} />
+      <Animated.View style={[styles.circle, styles.circle3, { opacity: fadeAnim }]} />
+
+      {/* Brain Icon with Pulse */}
+      <Animated.View
+        style={[
+          styles.iconContainer,
+          {
+            transform: [
+              { scale: scaleAnim },
+              { rotate: rotateInterpolate },
+              { scale: pulseAnim },
+            ],
+          },
+        ]}
+      >
+        <Animated.View style={{ transform: [{ scale: brainScale }] }}>
+          <MaterialCommunityIcons name="brain" size={120} color={colors.brain} />
+        </Animated.View>
+      </Animated.View>
+
+      {/* App Name */}
+      <Animated.View
+        style={[
+          styles.textContainer,
+          {
+            opacity: textAnim,
+            transform: [{ translateY: textSlide }],
+          },
+        ]}
+      >
+        <Text style={styles.appName}>Meedo</Text>
+        
+        {/* Enhanced Tagline */}
+        <Animated.View
+          style={{
+            opacity: textAnim,
+            transform: [{ translateY: textSlide }],
+          }}
+        >
+          <Text style={styles.tagline}>Your Intelligent Productivity Partner</Text>
+          <Text style={styles.tagline}>Mindful Planning • Emotional Intelligence</Text>
+        </Animated.View>
+      </Animated.View>
+
+      {/* Loading Dots */}
+      <Animated.View style={[styles.loadingContainer, { opacity: fadeAnim }]}>
+        <View style={styles.dotsContainer}>
+          {[0, 1, 2].map((index) => (
+            <Animated.View
+              key={index}
+              style={[
+                styles.dot,
+                {
+                  backgroundColor: '#FFFFFF',
+                  transform: [
+                    {
+                      scale: pulseAnim.interpolate({
+                        inputRange: [1, 1.2],
+                        outputRange: [1, 1.2 - index * 0.1],
+                      }),
+                    },
+                  ],
+                },
+              ]}
+            />
+          ))}
+        </View>
+      </Animated.View>
+    </View>
+  );
+};
+
+// Mood-Based Task Suggestions Component
+const MoodSuggestions = ({ mood, onSuggestionSelect }) => {
+  const suggestions = {
+    calm: [
+      { id: 1, text: "Take a mindful breathing break", icon: "leaf", color: "#10B981", library: Feather },
+      { id: 2, text: "Write in gratitude journal", icon: "book-open", color: "#06D6A0", library: Feather },
+      { id: 3, text: "Gentle stretching session", icon: "activity", color: "#8B5CF6", library: Feather },
+    ],
+    energetic: [
+      { id: 1, text: "Tackle your most important goal", icon: "target", color: "#F59E0B", library: Feather },
+      { id: 2, text: "Start that ambitious project", icon: "rocket", color: "#EF4444", library: Feather },
+      { id: 3, text: "Learn a new skill today", icon: "graduation-cap", color: "#6366F1", library: FontAwesome },
+    ],
+    focused: [
+      { id: 1, text: "Deep work session - 90 minutes", icon: "laptop", color: "#6366F1", library: Feather },
+      { id: 2, text: "Solve complex problems", icon: "puzzle", color: "#8B5CF6", library: MaterialCommunityIcons },
+    ],
+    tired: [
+      { id: 1, text: "Power nap - 20 minutes", icon: "moon", color: "#6B7280", library: Feather },
+      { id: 2, text: "Hydrate and light movement", icon: "coffee", color: "#3B82F6", library: Feather },
+    ]
+  };
+
+  const IconComponent = ({ suggestion }) => {
+    const IconLib = suggestion.library || Feather;
+    return <IconLib name={suggestion.icon} size={20} color="#FFFFFF" />;
+  };
+
+  return (
+    <View style={styles.moodContainer}>
+      <View style={styles.moodHeader}>
+        <MaterialCommunityIcons name="brain" size={20} color="#F59E0B" />
+        <Text style={styles.moodTitle}>Smart Suggestions for Your Mood</Text>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.suggestionsScroll}>
+        {(suggestions[mood] || []).map((suggestion) => (
+          <TouchableOpacity
+            key={suggestion.id}
+            style={[styles.suggestionCard, { backgroundColor: suggestion.color }]}
+            onPress={() => onSuggestionSelect(suggestion.text)}
+          >
+            <IconComponent suggestion={suggestion} />
+            <Text style={styles.suggestionText}>{suggestion.text}</Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    </View>
+  );
+};
+
+// Voice Conversational Mode Component
+const VoiceMode = ({ isVisible, onClose, onAddTask }) => {
+  const [isListening, setIsListening] = useState(false);
+  const [conversation, setConversation] = useState([]);
+
+  const startListening = () => {
+    setIsListening(true);
+    // Simulate voice recognition
+    setTimeout(() => {
+      const userMessage = "Remind me to prepare for team meeting tomorrow";
+      const botResponse = "Perfect! I will remind you about team meeting preparation tomorrow morning 🗓️";
+      
+      setConversation([
+        { id: 1, text: userMessage, isUser: true },
+        { id: 2, text: botResponse, isUser: false }
+      ]);
+      setIsListening(false);
+    }, 2000);
+  };
+
+  return (
+    <Modal visible={isVisible} animationType="slide" transparent>
+      <View style={styles.voiceModal}>
+        <View style={styles.voiceContainer}>
+          <View style={styles.voiceHeader}>
+            <View style={styles.voiceTitleContainer}>
+              <MaterialCommunityIcons name="robot-happy" size={24} color="#6366F1" />
+              <Text style={styles.voiceTitle}>Conversation Mode</Text>
+            </View>
+            <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+              <Ionicons name="close-circle" size={28} color="#6B7280" />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.conversationContainer}>
+            {conversation.length === 0 ? (
+              <View style={styles.welcomeMessage}>
+                <MaterialCommunityIcons name="wave" size={40} color="#6366F1" />
+                <Text style={styles.welcomeText}>Hello! I am Meedo AI</Text>
+                <Text style={styles.welcomeSubtext}>Speak naturally and I will help organize your tasks</Text>
+              </View>
+            ) : (
+              conversation.map((msg) => (
+                <View key={msg.id} style={[
+                  styles.messageBubble,
+                  msg.isUser ? styles.userMessage : styles.botMessage
+                ]}>
+                  <Text style={styles.messageText}>{msg.text}</Text>
+                </View>
+              ))
+            )}
+          </View>
+
+          <TouchableOpacity
+            style={[styles.voiceButton, isListening && styles.listeningButton]}
+            onPress={startListening}
+          >
+            <View style={styles.voiceButtonContent}>
+              {isListening ? (
+                <MaterialCommunityIcons name="microphone" size={32} color="#FFFFFF" />
+              ) : (
+                <MaterialCommunityIcons name="microphone-outline" size={32} color="#FFFFFF" />
+              )}
+              <Text style={styles.voiceButtonText}>
+                {isListening ? "Listening... Speak Now" : "Tap & Speak Your Mind"}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+// MindMap Component
+const MindMapMode = ({ tasks, onTaskConnect }) => {
+  const [nodes, setNodes] = useState([]);
+
+  useEffect(() => {
+    // Convert tasks to mind map nodes
+    const mindNodes = tasks.map((task, index) => ({
+      id: task.id,
+      text: task.text,
+      x: (index % 3) * 120 + 50,
+      y: Math.floor(index / 3) * 120 + 50,
+      completed: task.completed,
+    }));
+    setNodes(mindNodes);
+  }, [tasks]);
+
+  return (
+    <View style={styles.mindMapContainer}>
+      <View style={styles.mindMapHeader}>
+        <MaterialCommunityIcons name="graph" size={24} color="#06D6A0" />
+        <Text style={styles.mindMapTitle}>Visual Mind Map</Text>
+      </View>
+      <ScrollView 
+        style={styles.mindMapScroll} 
+        contentContainerStyle={styles.mindMapContent}
+      >
+        {nodes.map((node) => (
+          <View
+            key={node.id}
+            style={[
+              styles.mindNode,
+              { left: node.x, top: node.y },
+              node.completed && styles.completedNode
+            ]}
+          >
+            <MaterialCommunityIcons 
+              name={node.completed ? "check-circle" : "circle-outline"} 
+              size={16} 
+              color="#FFFFFF" 
+            />
+            <Text style={styles.nodeText}>{node.text}</Text>
+          </View>
+        ))}
+        {nodes.length === 0 && (
+          <View style={styles.emptyMindMap}>
+            <MaterialCommunityIcons name="graph-outline" size={64} color="#374151" />
+            <Text style={styles.emptyMindMapText}>Your mind map will appear here</Text>
+            <Text style={styles.emptyMindMapSubtext}>Add tasks to see the visual connections</Text>
+          </View>
+        )}
+      </ScrollView>
+    </View>
+  );
+};
+
+// Emotional Rewards Component - FIXED JSX ERROR
+const EmotionalReflection = ({ task, onReflectionSubmit }) => {
+  const [selectedEmotion, setSelectedEmotion] = useState(null);
+
+  const emotions = [
+    { id: 1, emoji: "😊", label: "Accomplished", color: "#FBBF24", icon: "emoticon-happy" },
+    { id: 2, emoji: "😌", label: "Peaceful", color: "#34D399", icon: "leaf" },
+    { id: 3, emoji: "💪", label: "Empowered", color: "#F87171", icon: "arm-flex" },
+    { id: 4, emoji: "🎯", label: "Focused", color: "#60A5FA", icon: "target" },
+    { id: 5, emoji: "🌱", label: "Growing", color: "#A78BFA", icon: "sprout" },
+  ];
+
+  return (
+    <Modal animationType="fade" transparent>
+      <View style={styles.reflectionModal}>
+        <View style={styles.reflectionContainer}>
+          <View style={styles.reflectionHeader}>
+            <MaterialCommunityIcons name="heart-flash" size={28} color="#EC4899" />
+            <Text style={styles.reflectionTitle}>How did this make you feel?</Text>
+          </View>
+          <Text style={styles.reflectionTask}>"{task}"</Text>
+          
+          <View style={styles.emotionsContainer}>
+            {emotions.map((emotion) => (
+              <TouchableOpacity
+                key={emotion.id}
+                style={[
+                  styles.emotionButton,
+                  { backgroundColor: emotion.color },
+                  selectedEmotion === emotion.id && styles.selectedEmotion
+                ]}
+                onPress={() => setSelectedEmotion(emotion.id)}
+              >
+                <MaterialCommunityIcons 
+                  name={emotion.icon} 
+                  size={24} 
+                  color="#FFFFFF" 
+                />
+                <Text style={styles.emotionEmoji}>{emotion.emoji}</Text>
+                <Text style={styles.emotionLabel}>{emotion.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <TouchableOpacity 
+            style={[
+              styles.submitReflection,
+              !selectedEmotion && styles.submitReflectionDisabled
+            ]}
+            onPress={() => onReflectionSubmit(selectedEmotion)}
+            disabled={!selectedEmotion}
+          >
+            <MaterialCommunityIcons name="brain" size={20} color="#FFFFFF" />
+            <Text style={styles.submitReflectionText}>Capture This Moment</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+// Main App Component
+const MeedoApp = () => {
+  const [showSplash, setShowSplash] = useState(true);
+  const [activeTab, setActiveTab] = useState('tasks');
+  const [task, setTask] = useState('');
+  const [tasks, setTasks] = useState([]);
+  const [mood, setMood] = useState('calm');
+  const [showVoice, setShowVoice] = useState(false);
+  const [showMindMap, setShowMindMap] = useState(false);
+  const [showReflection, setShowReflection] = useState(false);
+  const [completedTask, setCompletedTask] = useState('');
+  const [fadeAnim] = useState(new Animated.Value(0));
+
+  const colors = {
+    primary: '#6366F1',
+    secondary: '#8B5CF6',
+    accent: '#06D6A0',
+    brain: '#F59E0B',
+    background: '#0F172A',
+    surface: '#1E293B',
+    text: '#F1F5F9',
+    textLight: '#94A3B8',
+  };
+
+  useEffect(() => {
+    if (!showSplash) {
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 800,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [showSplash]);
+
+  const addTask = (taskText = task) => {
+    if (taskText.trim() === '') {
+      Alert.alert('Attention Needed', 'Please share what you would like to accomplish');
+      return;
+    }
+
+    const newTask = {
+      id: Date.now().toString(),
+      text: taskText.trim(),
+      completed: false,
+      createdAt: new Date(),
+      mood: mood,
+    };
+
+    setTasks([newTask, ...tasks]);
+    setTask('');
+    setShowVoice(false);
+  };
+
+  const completeTask = (taskId) => {
+    setTasks(tasks.map(item =>
+      item.id === taskId ? { ...item, completed: true } : item
+    ));
+    const completed = tasks.find(t => t.id === taskId);
+    setCompletedTask(completed.text);
+    setShowReflection(true);
+  };
+
+  const handleReflectionSubmit = (emotion) => {
+    setShowReflection(false);
+    Alert.alert('Mindful Moment Captured', 'Your emotional progress shapes your growth journey');
+  };
+
+  const toggleTask = (taskId) => {
+    setTasks(tasks.map(item =>
+      item.id === taskId ? { ...item, completed: !item.completed } : item
+    ));
+  };
+
+  const deleteTask = (taskId) => {
+    Alert.alert(
+      'Confirm Action',
+      'Are you certain you want to remove this intention?',
+      [
+        { text: 'Keep It', style: 'cancel' },
+        {
+          text: 'Release It',
+          style: 'destructive',
+          onPress: () => setTasks(tasks.filter(item => item.id !== taskId)),
+        },
+      ]
+    );
+  };
+
+  const getCompletedTasksCount = () => {
+    return tasks.filter(task => task.completed).length;
+  };
+
+  const detectMoodFromText = (text) => {
+    const calmWords = ['relax', 'calm', 'peace', 'slow', 'mindful', 'breathe'];
+    const energyWords = ['urgent', 'important', 'now', 'asap', 'critical'];
+    const focusWords = ['deep work', 'focus', 'concentrate', 'study', 'learn'];
+    const tiredWords = ['tired', 'exhausted', 'nap', 'rest', 'sleep'];
+    
+    if (calmWords.some(word => text.toLowerCase().includes(word))) {
+      setMood('calm');
+    } else if (energyWords.some(word => text.toLowerCase().includes(word))) {
+      setMood('energetic');
+    } else if (focusWords.some(word => text.toLowerCase().includes(word))) {
+      setMood('focused');
+    } else if (tiredWords.some(word => text.toLowerCase().includes(word))) {
+      setMood('tired');
+    }
+  };
+
+  const renderTask = ({ item, index }) => (
+    <Animated.View
+      style={[
+        styles.taskItem,
+        {
+          opacity: fadeAnim,
+          transform: [{
+            translateY: fadeAnim.interpolate({
+              inputRange: [0, 1],
+              outputRange: [50, 0],
+            }),
+          }],
+        },
+      ]}
+    >
+      <TouchableOpacity
+        style={styles.taskContent}
+        onPress={() => toggleTask(item.id)}
+      >
+        <View style={[
+          styles.checkbox,
+          item.completed && styles.checkboxCompleted
+        ]}>
+          {item.completed && (
+            <MaterialCommunityIcons name="check" size={16} color={colors.surface} />
+          )}
+        </View>
+        
+        <Text style={[
+          styles.taskText,
+          item.completed && styles.taskTextCompleted
+        ]}>
+          {item.text}
+        </Text>
+      </TouchableOpacity>
+
+      {!item.completed && (
+        <TouchableOpacity
+          style={styles.completeButton}
+          onPress={() => completeTask(item.id)}
+        >
+          <MaterialCommunityIcons name="check-circle" size={24} color={colors.accent} />
+        </TouchableOpacity>
+      )}
+
+      <TouchableOpacity
+        style={styles.deleteButton}
+        onPress={() => deleteTask(item.id)}
+      >
+        <MaterialCommunityIcons name="trash-can-outline" size={20} color={colors.textLight} />
+      </TouchableOpacity>
+    </Animated.View>
+  );
+
+  if (showSplash) {
+    return <SplashScreen onAnimationComplete={() => setShowSplash(false)} />;
+  }
+
+  return (
+    <View style={styles.container}>
+      <StatusBar backgroundColor={colors.background} barStyle="light-content" />
+      
+      {/* Header */}
+      <View style={[styles.header, { backgroundColor: colors.primary }]}>
+        <View style={styles.headerContent}>
+          <View style={styles.titleContainer}>
+            <MaterialCommunityIcons name="brain" size={32} color={colors.brain} />
+            <Text style={styles.appTitle}>Meedo</Text>
+          </View>
+          <Text style={styles.subtitle}>Intelligent Planning • Emotional Awareness • Mindful Productivity</Text>
+        </View>
+        
+        {/* Mood Selector */}
+        <View style={styles.moodSelector}>
+          {[
+            { id: 'calm', icon: 'leaf', label: 'Calm' },
+            { id: 'energetic', icon: 'lightning-bolt', label: 'Energy' },
+            { id: 'focused', icon: 'target', label: 'Focus' },
+            { id: 'tired', icon: 'moon-waning-crescent', label: 'Rest' },
+          ].map((m) => (
+            <TouchableOpacity
+              key={m.id}
+              style={[styles.moodButton, mood === m.id && styles.activeMood]}
+              onPress={() => setMood(m.id)}
+            >
+              <MaterialCommunityIcons 
+                name={m.icon} 
+                size={16} 
+                color={mood === m.id ? colors.primary : '#FFFFFF'} 
+              />
+              <Text style={styles.moodText}>{m.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+
+      {/* Navigation Tabs */}
+      <View style={styles.tabContainer}>
+        {[
+          { id: 'tasks', icon: 'format-list-checks', label: 'Tasks', library: MaterialCommunityIcons },
+          { id: 'mindmap', icon: 'graph-outline', label: 'MindMap', library: MaterialCommunityIcons },
+          { id: 'social', icon: 'account-group', label: 'Circle', library: MaterialCommunityIcons },
+          { id: 'breaks', icon: 'timer-sand', label: 'Focus', library: MaterialCommunityIcons },
+        ].map((tab) => {
+          const TabIcon = tab.library;
+          return (
+            <TouchableOpacity
+              key={tab.id}
+              style={[styles.tab, activeTab === tab.id && styles.activeTab]}
+              onPress={() => setActiveTab(tab.id)}
+            >
+              <TabIcon 
+                name={tab.icon} 
+                size={20} 
+                color={activeTab === tab.id ? colors.primary : colors.textLight} 
+              />
+              <Text style={[
+                styles.tabText,
+                activeTab === tab.id && styles.activeTabText
+              ]}>
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
+      {/* Main Content */}
+      <View style={styles.content}>
+        {activeTab === 'tasks' && (
+          <>
+            {/* Mood-Based Suggestions */}
+            <MoodSuggestions 
+              mood={mood} 
+              onSuggestionSelect={addTask}
+            />
+
+            {/* Add Task Input */}
+            <View style={styles.inputContainer}>
+              <TextInput
+                style={styles.textInput}
+                placeholder="Share your intention or goal..."
+                placeholderTextColor={colors.textLight}
+                value={task}
+                onChangeText={(text) => {
+                  setTask(text);
+                  detectMoodFromText(text);
+                }}
+                onSubmitEditing={addTask}
+              />
+              <TouchableOpacity
+                style={styles.voiceButtonSmall}
+                onPress={() => setShowVoice(true)}
+              >
+                <MaterialCommunityIcons name="microphone-message" size={20} color={colors.primary} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.addButton, { backgroundColor: colors.accent }]}
+                onPress={addTask}
+              >
+                <MaterialCommunityIcons name="plus-circle" size={24} color={colors.surface} />
+              </TouchableOpacity>
+            </View>
+
+            {/* Tasks List */}
+            {tasks.length > 0 ? (
+              <FlatList
+                data={tasks}
+                renderItem={renderTask}
+                keyExtractor={(item) => item.id}
+                style={styles.tasksList}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={styles.tasksListContent}
+              />
+            ) : (
+              <Animated.View style={[styles.emptyState, { opacity: fadeAnim }]}>
+                <MaterialCommunityIcons name="notebook-outline" size={64} color={colors.textLight} />
+                <Text style={styles.emptyStateTitle}>Your Canvas Awaits</Text>
+                <Text style={styles.emptyStateText}>
+                  Begin your productivity journey with your first intention
+                </Text>
+                <Text style={styles.emptyStateTagline}>Every great achievement starts with a single step</Text>
+              </Animated.View>
+            )}
+          </>
+        )}
+
+        {activeTab === 'mindmap' && (
+          <MindMapMode tasks={tasks} onTaskConnect={() => {}} />
+        )}
+      </View>
+
+      {/* Voice Modal */}
+      <VoiceMode 
+        isVisible={showVoice}
+        onClose={() => setShowVoice(false)}
+        onAddTask={addTask}
+      />
+
+      {/* Emotional Reflection Modal */}
+      {showReflection && (
+        <EmotionalReflection 
+          task={completedTask}
+          onReflectionSubmit={handleReflectionSubmit}
+        />
+      )}
+
+      {/* Floating Action Button */}
+      <TouchableOpacity
+        style={[styles.floatingButton, { backgroundColor: colors.secondary }]}
+        onPress={() => setShowVoice(true)}
+      >
+        <MaterialCommunityIcons name="microphone" size={24} color="#FFFFFF" />
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  // Splash Screen Styles
+  splashContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  particle: {
+    position: 'absolute',
+    borderRadius: 50,
+    opacity: 0,
+  },
+  circle: {
+    position: 'absolute',
+    borderRadius: 500,
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  circle1: {
+    width: width * 1.5,
+    height: width * 1.5,
+    top: -width * 0.5,
+    left: -width * 0.25,
+  },
+  circle2: {
+    width: width * 2,
+    height: width * 2,
+    bottom: -width * 0.8,
+    right: -width * 0.5,
+  },
+  circle3: {
+    width: width * 1.2,
+    height: width * 1.2,
+    top: height * 0.6,
+    left: width * 0.6,
+  },
+  iconContainer: {
+    marginBottom: 30,
+  },
+  textContainer: {
+    alignItems: 'center',
+    marginBottom: 50,
+  },
+  appName: {
+    fontSize: 48,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 16,
+    textShadowColor: 'rgba(0, 0, 0, 0.1)',
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 10,
+  },
+  tagline: {
+    fontSize: 14,
+    color: '#E2E8F0',
+    fontWeight: '500',
+    textAlign: 'center',
+    lineHeight: 18,
+    marginBottom: 4,
+  },
+  loadingContainer: {
+    position: 'absolute',
+    bottom: 60,
+  },
+  dotsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  dot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    marginHorizontal: 4,
+  },
+
+  // Main App Styles
+  container: {
+    flex: 1,
+    backgroundColor: '#0F172A',
+  },
+  header: {
+    paddingTop: 60,
+    paddingBottom: 20,
+    paddingHorizontal: 20,
+    borderBottomLeftRadius: 25,
+    borderBottomRightRadius: 25,
+  },
+  headerContent: {
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  titleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  appTitle: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginLeft: 12,
+  },
+  subtitle: {
+    fontSize: 12,
+    color: '#E2E8F0',
+    fontWeight: '500',
+    textAlign: 'center',
+    lineHeight: 16,
+  },
+  moodSelector: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginTop: 10,
+  },
+  moodButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 15,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  activeMood: {
+    backgroundColor: '#FFFFFF',
+    transform: [{ scale: 1.05 }],
+  },
+  moodText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+    fontSize: 12,
+    marginLeft: 4,
+  },
+  tabContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#1E293B',
+    marginHorizontal: 20,
+    marginTop: 20,
+    borderRadius: 15,
+    padding: 4,
+  },
+  tab: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    borderRadius: 12,
+  },
+  activeTab: {
+    backgroundColor: '#FFFFFF',
+  },
+  tabText: {
+    marginLeft: 6,
+    color: '#94A3B8',
+    fontWeight: '600',
+    fontSize: 12,
+  },
+  activeTabText: {
+    color: '#6366F1',
+  },
+  content: {
+    flex: 1,
+    padding: 20,
+  },
+
+  // Mood Suggestions
+  moodContainer: {
+    marginBottom: 20,
+  },
+  moodHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  moodTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#F1F5F9',
+    marginLeft: 8,
+  },
+  suggestionsScroll: {
+    marginHorizontal: -5,
+  },
+  suggestionCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 20,
+    marginHorizontal: 5,
+    minWidth: 200,
+  },
+  suggestionText: {
+    color: '#FFFFFF',
+    marginLeft: 8,
+    fontWeight: '600',
+    fontSize: 13,
+    flex: 1,
+  },
+
+  // Input Container
+  inputContainer: {
+    flexDirection: 'row',
+    marginBottom: 25,
+  },
+  textInput: {
+    flex: 1,
+    backgroundColor: '#1E293B',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderRadius: 16,
+    fontSize: 16,
+    color: '#F1F5F9',
+    marginRight: 12,
+    borderWidth: 2,
+    borderColor: '#334155',
+  },
+  voiceButtonSmall: {
+    width: 50,
+    height: 50,
+    backgroundColor: '#1E293B',
+    borderRadius: 15,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 10,
+    borderWidth: 2,
+    borderColor: '#334155',
+  },
+  addButton: {
+    width: 50,
+    height: 50,
+    borderRadius: 15,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#06D6A0',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+
+  // Tasks List
+  tasksList: {
+    flex: 1,
+  },
+  tasksListContent: {
+    paddingBottom: 20,
+  },
+  taskItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1E293B',
+    padding: 16,
+    borderRadius: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  taskContent: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  checkbox: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: '#475569',
+    marginRight: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  checkboxCompleted: {
+    backgroundColor: '#06D6A0',
+    borderColor: '#06D6A0',
+  },
+  taskText: {
+    fontSize: 16,
+    color: '#F1F5F9',
+    flex: 1,
+  },
+  taskTextCompleted: {
+    textDecorationLine: 'line-through',
+    color: '#64748B',
+  },
+  completeButton: {
+    padding: 8,
+    marginRight: 8,
+  },
+  deleteButton: {
+    padding: 8,
+  },
+
+  // Voice Mode
+  voiceModal: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.9)',
+    justifyContent: 'flex-end',
+  },
+  voiceContainer: {
+    backgroundColor: '#1E293B',
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    padding: 25,
+    minHeight: height * 0.6,
+  },
+  voiceHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  voiceTitleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  voiceTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#F1F5F9',
+    marginLeft: 8,
+  },
+  closeButton: {
+    padding: 4,
+  },
+  conversationContainer: {
+    flex: 1,
+    marginBottom: 20,
+  },
+  welcomeMessage: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 40,
+  },
+  welcomeText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#F1F5F9',
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  welcomeSubtext: {
+    fontSize: 14,
+    color: '#94A3B8',
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+  messageBubble: {
+    padding: 16,
+    borderRadius: 20,
+    marginVertical: 8,
+    maxWidth: '80%',
+  },
+  userMessage: {
+    backgroundColor: '#6366F1',
+    alignSelf: 'flex-end',
+  },
+  botMessage: {
+    backgroundColor: '#334155',
+    alignSelf: 'flex-start',
+  },
+  messageText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    lineHeight: 20,
+  },
+  voiceButton: {
+    backgroundColor: '#6366F1',
+    padding: 20,
+    borderRadius: 25,
+    marginTop: 20,
+  },
+  listeningButton: {
+    backgroundColor: '#EF4444',
+  },
+  voiceButtonContent: {
+    alignItems: 'center',
+  },
+  voiceButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
+    marginTop: 8,
+  },
+
+  // Mind Map
+  mindMapContainer: {
+    flex: 1,
+  },
+  mindMapHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  mindMapTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#F1F5F9',
+    marginLeft: 8,
+  },
+  mindMapScroll: {
+    flex: 1,
+  },
+  mindMapContent: {
+    minHeight: 600,
+  },
+  mindNode: {
+    position: 'absolute',
+    backgroundColor: '#6366F1',
+    padding: 12,
+    borderRadius: 20,
+    minWidth: 120,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  completedNode: {
+    backgroundColor: '#06D6A0',
+  },
+  nodeText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+    fontSize: 12,
+    marginLeft: 6,
+    flex: 1,
+  },
+  emptyMindMap: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 60,
+  },
+  emptyMindMapText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#94A3B8',
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  emptyMindMapSubtext: {
+    fontSize: 14,
+    color: '#64748B',
+    textAlign: 'center',
+  },
+
+  // Emotional Reflection
+  reflectionModal: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.95)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  reflectionContainer: {
+    backgroundColor: '#1E293B',
+    padding: 30,
+    borderRadius: 25,
+    alignItems: 'center',
+    width: '100%',
+    maxWidth: 400,
+  },
+  reflectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  reflectionTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#F1F5F9',
+    marginLeft: 10,
+    textAlign: 'center',
+  },
+  reflectionTask: {
+    fontSize: 16,
+    color: '#94A3B8',
+    textAlign: 'center',
+    marginBottom: 30,
+    fontStyle: 'italic',
+    lineHeight: 22,
+  },
+  emotionsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    marginBottom: 30,
+  },
+  emotionButton: {
+    alignItems: 'center',
+    padding: 15,
+    borderRadius: 20,
+    margin: 6,
+    minWidth: 90,
+  },
+  selectedEmotion: {
+    transform: [{ scale: 1.1 }],
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  emotionEmoji: {
+    fontSize: 20,
+    marginTop: 4,
+  },
+  emotionLabel: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+    fontSize: 11,
+    marginTop: 6,
+    textAlign: 'center',
+  },
+  submitReflection: {
+    backgroundColor: '#6366F1',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 25,
+    paddingVertical: 15,
+    borderRadius: 20,
+  },
+  submitReflectionDisabled: {
+    backgroundColor: '#374151',
+    opacity: 0.6,
+  },
+  submitReflectionText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 16,
+    marginLeft: 8,
+  },
+
+  // Empty State
+  emptyState: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 60,
+  },
+  emptyStateTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#94A3B8',
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  emptyStateText: {
+    fontSize: 16,
+    color: '#64748B',
+    textAlign: 'center',
+    lineHeight: 22,
+    marginBottom: 16,
+  },
+  emptyStateTagline: {
+    fontSize: 14,
+    color: '#6366F1',
+    fontWeight: '500',
+    fontStyle: 'italic',
+    textAlign: 'center',
+  },
+
+  // Floating Button
+  floatingButton: {
+    position: 'absolute',
+    bottom: 30,
+    right: 30,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+});
+
+export default MeedoApp;
